@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Fetch Tutorial - Details</title>
+    <!--Bootstrap 5 css-->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
+      crossorigin="anonymous"
+    />
+    <style>
+      body {
+        background-color: antiquewhite;
+      }
+      .product-card {
+        transition: transform 0.2s;
+      }
+      .product-card:hover {
+        transform: translateY(-5px); /*تحريك البطاقة للأعلى عند التمرير*/
+        box-shadow: 0 4px 15px rgb(0, 0, 0, 0.1); /*تضيف ظل عند التمرير*/
+      }
+      #loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 200px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="text-center mb-5">
+            <h1>product inventory</h1>
+          </div>
+          <div id="loding-spinner">
+            <div class="spinner-border text-primary" role="status"></div>
+          </div>
+          <!--product list-->
+          <div id="product-container" class="row g-3"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      /*1*/
+      const API_URL = "https://jsonplaceholder.typicode.com/posts?_limit=10";
+      /*2*/
+      async function fetchProducts() {
+        try {
+          const response = await fetch(API_URL);
+          if (!response.ok) {
+            console.log("error happened");
+          }
+          const product = await response.json();
+          dispalyProducts(
+            product
+          ); /*يمسك الداتا ويقرأها  ويحطها داخل تي ام ال*/
+        } catch (error) {
+          console.error("error fetching", error);
+          document.getElementById(
+            "product-container"
+          ).innerHTML = `<div class="alert alert-danger">failed try again</div>`;
+        } finally {
+          document.getElementById("loding-spinner").style.dispaly = "none";
+        }
+      }
+      /*3*/
+      function dispalyProducts(products) {
+        const container = document.getElementById("product-container");
+        let htmlContent = "";
+        products.array.forEach((product) => {
+          htmlContent += `
+                <div class="col-12" id="product-item-${product.id}">
+                    <div class="card product-card h-100">
+                        ${product.title.substring(0, 20)}... 
+                        <button class="btn btn-primary btn-sm mt-2" onclick="showDetails(${
+                          product.id
+                        })">Delete</button>
+                        </div>
+             `;
+        });
+        container.innerHTML = htmlContent;
+      }
+      /*4*/
+      function handleDelete(productId) {
+        const userConfirmed = confirm(
+          "are you sure you want to delete this product?"
+        );
+        if (userConfirmed) {
+          const getElementById = document.getElementById(
+            `product-item-${productId}`
+          );
+          elementToHide.style.dispaly = "none";
+        }
+        window.onload = fetchProducts;
+      }
+    </script>
+  </body>
+</html>
